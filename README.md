@@ -6,6 +6,10 @@ An ad-free, Material 3 Android TV / Google TV home screen built on [CleanYourTV]
   <img src="docs/clean-cricket-tv-home.png" alt="CleanCricketTV Forest Sage Material 3 homescreen with live cricket scorecards, Indian Team Schedule, weather, and 4x2 app grid" width="900">
 </p>
 
+<p align="center">
+  <img src="docs/clean-cricket-tv-quick-settings.png" alt="CleanCricketTV Material 3 Quick Settings side sheet with Wi-Fi, Bluetooth and remotes, Picture, Sound, Sleep timer, and Power Off / Restart" width="900">
+</p>
+
 ## Features
 
 - **Forest Sage Material 3 Homescreen** — Borderless OLED-friendly dark surface (`#111412`) with tonal cards (`#1B211D`), Forest Sage focus highlights (`#A6D4B4`), and Outfit typography with tabular numerals (`tnum`).
