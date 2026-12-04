@@ -3,7 +3,7 @@
 An ad-free, Material 3 Android TV / Google TV home screen built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv), featuring live cricket scorecards, the Indian Team Schedule, local weather, and a native Quick Settings side sheet.
 
 <p align="center">
-  <img src="docs/clean-cricket-tv-demo.gif" alt="CleanCricketTV animated walkthrough showing the Material 3 homescreen, continuous cricket card carousel, full live scorecard modal, innings tabs, and Quick Settings side sheet" width="900">
+  <img src="docs/clean-cricket-tv-demo.webp" alt="CleanCricketTV animated walkthrough showing the Material 3 homescreen, continuous cricket card carousel, full live scorecard modal, innings tabs, and Quick Settings side sheet" width="900">
 </p>
 
 <details>
