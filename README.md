@@ -7,13 +7,17 @@ An ad-free, Material 3 Android TV / Google TV home screen built on [CleanYourTV]
 </p>
 
 <p align="center">
+  <img src="docs/clean-cricket-tv-scorecard.png" alt="CleanCricketTV full live cricket scorecard modal with innings tabs, batting table, bowling table, and 15-second auto-refresh" width="900">
+</p>
+
+<p align="center">
   <img src="docs/clean-cricket-tv-quick-settings.png" alt="CleanCricketTV Material 3 Quick Settings side sheet with Wi-Fi, Bluetooth and remotes, Picture, Sound, Sleep timer, and Power Off / Restart" width="900">
 </p>
 
 ## Features
 
 - **Forest Sage Material 3 Homescreen** — Borderless OLED-friendly dark surface (`#111412`) with tonal cards (`#1B211D`), Forest Sage focus highlights (`#A6D4B4`), and Outfit typography with tabular numerals (`tnum`).
-- **Live Cricket Scorecards** — Pulls live, break, recent, and upcoming matches directly from Cricbuzz (up to 10 matches across 5 pages), with D-pad left/right paging (`‹ 1 / 5 ›`), normalized overs (`49.6` → `50`), live state handling (`Live`, `Break`, `Stumps`, `Lunch`, `Tea`, `Result`, `Next`), and disk caching across reboots.
+- **Live Cricket Scorecards & Full Scorecard Modal** — Pulls live, break, recent, and upcoming matches directly from Cricbuzz (up to 10 matches across 5 pages), with D-pad left/right paging (`‹ 1 / 5 ›`), normalized overs (`49.6` → `50`), live state handling (`Live`, `Break`, `Stumps`, `Lunch`, `Tea`, `Result`, `Next`), and disk caching across reboots. Press **OK** on any match card to open a full 2-column live scorecard modal (innings tabs, batting & bowling tables, extras, CRR, and 15-second auto-refresh).
 - **Indian Team Schedule** — Aligned 3-column schedule showing India's next 3 upcoming fixtures with match number, flags, and local start times.
 - **Local Weather** — Zero-API-key weather in the top bar via `ipwho.is` + Open-Meteo (current temp, condition, and daily low/high).
 - **Quick Settings Side Sheet** — Slide-over panel from the gear button with Wi-Fi, Bluetooth & remotes, Picture, Sound, Sleep timer, **Power Off / Restart** (triggers the native Android power dialog via `HomeKeyService`), All TV settings, and Launcher settings.
@@ -25,6 +29,7 @@ An ad-free, Material 3 Android TV / Google TV home screen built on [CleanYourTV]
 | Widget | Source | Refresh Interval | Persistence |
 | --- | --- | --- | --- |
 | **Live Cricket Cards** | Cricbuzz Live Scores | Every 30 seconds (while Home is open) | Disk cache (`SharedPreferences`) for instant boot load |
+| **Full Live Scorecard Modal** | Cricbuzz Live Scorecard | Every 15 seconds (while modal is open) | In-memory while viewing |
 | **Indian Team Schedule** | Cricbuzz India Schedule | Every 6 hours | Disk cache (`SharedPreferences`) |
 | **Weather** | Open-Meteo (`ipwho.is` location cached 24h) | Every 30 minutes | Disk cache (`SharedPreferences`) |
 

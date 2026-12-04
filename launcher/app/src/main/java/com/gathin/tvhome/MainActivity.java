@@ -1166,7 +1166,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         return true;
                     }
                     if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                        focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                        View c1 = findViewById(R.id.cricketCard1);
+                        if (c1 != null && cricketRow != null && cricketRow.getVisibility() == View.VISIBLE) {
+                            c1.requestFocus();
+                        } else {
+                            focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                        }
                         return true;
                     }
                     if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
@@ -1180,6 +1185,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     return false;
                 });
             }
+            setupCricketCard(findViewById(R.id.cricketCard1), true);
+            setupCricketCard(findViewById(R.id.cricketCard2), false);
         }
         cricketRefreshHandler.removeCallbacks(cricketRefreshRunnable);
         if (resumed) cricketRefreshHandler.postDelayed(cricketRefreshRunnable, cricketMatches.isEmpty() ? 5_000L : 30_000L);
@@ -1240,8 +1247,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View card2 = findViewById(R.id.cricketCard2);
         if (i2 < cricketMatches.size()) {
             card2.setVisibility(View.VISIBLE);
+            card2.setFocusable(true);
             bindCricketCard(card2, cricketMatches.get(i2), i2);
         } else {
+            if (card2.hasFocus()) {
+                View c1 = findViewById(R.id.cricketCard1);
+                if (c1 != null) c1.requestFocus();
+            }
+            card2.setFocusable(false);
             card2.setVisibility(View.INVISIBLE);
         }
 
@@ -1252,8 +1265,52 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
+    private void setupCricketCard(View card, boolean isFirst) {
+        if (card == null) return;
+        card.setOnClickListener(v -> {
+            Object tag = v.getTag();
+            if (tag instanceof CricketClient.Match) {
+                CricketScorecardDialog.show(this, (CricketClient.Match) tag);
+            }
+        });
+        card.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                View pill = findViewById(R.id.cricketPagePill);
+                if (pill != null && cricketDots != null && cricketDots.getVisibility() == View.VISIBLE) {
+                    pill.requestFocus();
+                } else if (btnInputs != null && btnInputs.getVisibility() == View.VISIBLE) {
+                    btnInputs.requestFocus();
+                } else {
+                    firstTopButton().requestFocus();
+                }
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (!isFirst) {
+                    View c1 = findViewById(R.id.cricketCard1);
+                    if (c1 != null) c1.requestFocus();
+                }
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (isFirst) {
+                    View c2 = findViewById(R.id.cricketCard2);
+                    if (c2 != null && c2.getVisibility() == View.VISIBLE) c2.requestFocus();
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
     private void bindCricketCard(View v, CricketClient.Match m, int pos) {
         if (v == null) return;
+        v.setTag(m);
         TextView label = v.findViewById(R.id.cricketLabel);
         TextView counter = v.findViewById(R.id.cricketCounter);
         TextView t1Name = v.findViewById(R.id.cricketT1Name);

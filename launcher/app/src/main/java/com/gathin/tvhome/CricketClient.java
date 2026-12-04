@@ -28,6 +28,8 @@ import java.util.concurrent.Executors;
 public final class CricketClient {
 
     public static final class Match {
+        public final int matchId;
+        public final String series;
         public final String badge;
         public final String formatTag;
         public final String team1;
@@ -38,8 +40,10 @@ public final class CricketClient {
         public final int activeTeam; // 1, 2, or 0
         public final boolean isLive;
 
-        Match(String badge, String formatTag, String team1, String score1, String team2, String score2,
+        Match(int matchId, String series, String badge, String formatTag, String team1, String score1, String team2, String score2,
               String status, int activeTeam, boolean isLive) {
+            this.matchId = matchId;
+            this.series = series;
             this.badge = badge;
             this.formatTag = formatTag;
             this.team1 = team1;
@@ -50,6 +54,94 @@ public final class CricketClient {
             this.activeTeam = activeTeam;
             this.isLive = isLive;
         }
+    }
+
+    public static final class Batter {
+        public final String name;
+        public final String outDesc;
+        public final int runs;
+        public final int balls;
+        public final int fours;
+        public final int sixes;
+        public final String sr;
+        public final boolean isNotOut;
+
+        Batter(String name, String outDesc, int runs, int balls, int fours, int sixes, String sr, boolean isNotOut) {
+            this.name = name;
+            this.outDesc = outDesc;
+            this.runs = runs;
+            this.balls = balls;
+            this.fours = fours;
+            this.sixes = sixes;
+            this.sr = sr;
+            this.isNotOut = isNotOut;
+        }
+    }
+
+    public static final class Bowler {
+        public final String name;
+        public final String overs;
+        public final int maidens;
+        public final int runs;
+        public final int wickets;
+        public final String econ;
+
+        Bowler(String name, String overs, int maidens, int runs, int wickets, String econ) {
+            this.name = name;
+            this.overs = overs;
+            this.maidens = maidens;
+            this.runs = runs;
+            this.wickets = wickets;
+            this.econ = econ;
+        }
+    }
+
+    public static final class Innings {
+        public final int id;
+        public final String teamShort;
+        public final String teamFull;
+        public final int runs;
+        public final int wickets;
+        public final String overs;
+        public final String runRate;
+        public final String extrasText;
+        public final List<Batter> batters;
+        public final List<Bowler> bowlers;
+
+        Innings(int id, String teamShort, String teamFull, int runs, int wickets, String overs,
+                String runRate, String extrasText, List<Batter> batters, List<Bowler> bowlers) {
+            this.id = id;
+            this.teamShort = teamShort;
+            this.teamFull = teamFull;
+            this.runs = runs;
+            this.wickets = wickets;
+            this.overs = overs;
+            this.runRate = runRate;
+            this.extrasText = extrasText;
+            this.batters = batters;
+            this.bowlers = bowlers;
+        }
+
+        public String headlineScore() {
+            String base = wickets >= 10 ? String.valueOf(runs) : (runs + "-" + wickets);
+            return overs.isEmpty() ? base : (base + " (" + overs + ")");
+        }
+    }
+
+    public static final class Scorecard {
+        public final String status;
+        public final String venue;
+        public final List<Innings> innings;
+
+        Scorecard(String status, String venue, List<Innings> innings) {
+            this.status = status;
+            this.venue = venue;
+            this.innings = innings;
+        }
+    }
+
+    public interface ScorecardCallback {
+        void onScorecard(Scorecard scorecard);
     }
 
     public static final class Feed {
@@ -220,7 +312,7 @@ public final class CricketClient {
                             s2 = "—";
                         }
 
-                        result.add(new Match(fmtIcon + " " + fmtName + " · " + tag, fmtIcon + " " + fmtName, label1, s1, label2, s2, status, activeTeam, isLive));
+                        result.add(new Match(matchId, series, fmtIcon + " " + fmtName + " · " + tag, fmtIcon + " " + fmtName, label1, s1, label2, s2, status, activeTeam, isLive));
                         if (result.size() >= MAX_MAIN_MATCHES) break;
                     } catch (Exception ignored) {
                     }
@@ -289,6 +381,8 @@ public final class CricketClient {
         JSONArray arr = new JSONArray();
         for (Match m : list) {
             JSONObject o = new JSONObject();
+            o.put("id", m.matchId);
+            o.put("sr", m.series);
             o.put("b", m.badge);
             o.put("f", m.formatTag);
             o.put("t1", m.team1);
@@ -308,8 +402,9 @@ public final class CricketClient {
         if (arr == null) return out;
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.getJSONObject(i);
-            out.add(new Match(o.optString("b"), o.optString("f"), o.optString("t1"), o.optString("s1"),
-                    o.optString("t2"), o.optString("s2"), o.optString("st"), o.optInt("a", 0), o.optBoolean("l", false)));
+            out.add(new Match(o.optInt("id", -1), o.optString("sr", ""), o.optString("b"), o.optString("f"),
+                    o.optString("t1"), o.optString("s1"), o.optString("t2"), o.optString("s2"),
+                    o.optString("st"), o.optInt("a", 0), o.optBoolean("l", false)));
         }
         return out;
     }
@@ -365,7 +460,8 @@ public final class CricketClient {
                 String fmtIcon = formatIcon(fmt, false);
                 String fmtName = fmt.equals("T20") ? "T20I" : fmt;
                 String descLabel = matchDesc.isEmpty() ? fmtName : matchDesc;
-                list.add(new Match("🇮🇳 " + fmtIcon + " " + fmtName + " · " + (isLive ? "LIVE" : "NEXT"),
+                String series = mi.optString("seriesName", "");
+                list.add(new Match(matchId, series, "🇮🇳 " + fmtIcon + " " + fmtName + " · " + (isLive ? "LIVE" : "NEXT"),
                         fmtIcon + " " + descLabel,
                         badgeFor(t1, false) + "  " + t1, s1,
                         badgeFor(t2, false) + "  " + t2, s2,
@@ -427,6 +523,184 @@ public final class CricketClient {
             return base + " (" + overs + ")";
         }
         return base;
+    }
+
+    public static void fetchScorecard(int matchId, ScorecardCallback cb) {
+        if (matchId <= 0) {
+            MAIN.post(() -> cb.onScorecard(null));
+            return;
+        }
+        EXEC.execute(() -> {
+            Scorecard result = null;
+            try {
+                String html = httpGet("https://www.cricbuzz.com/live-cricket-scorecard/" + matchId);
+                if (html != null) {
+                    String u = html.replace("\\\"", "\"");
+                    String status = extractJsonStringField(u, "\"status\":\"");
+                    String venue = "";
+                    int vIdx = u.indexOf("\"venueInfo\":{");
+                    if (vIdx != -1) {
+                        String vJson = extractBalancedJson(u, vIdx + "\"venueInfo\":".length());
+                        if (vJson != null) {
+                            JSONObject vo = new JSONObject(vJson);
+                            String ground = vo.optString("ground", "");
+                            String city = vo.optString("city", "");
+                            if (!ground.isEmpty() && !city.isEmpty()) venue = ground + ", " + city;
+                            else if (!ground.isEmpty()) venue = ground;
+                            else venue = city;
+                        }
+                    }
+
+                    List<Innings> inningsList = new ArrayList<>();
+                    int scIdx = u.indexOf("\"scoreCard\":[");
+                    if (scIdx != -1) {
+                        String arrStr = extractBalancedArray(u, scIdx + "\"scoreCard\":".length());
+                        if (arrStr != null) {
+                            JSONArray arr = new JSONArray(arrStr);
+                            for (int i = 0; i < arr.length(); i++) {
+                                JSONObject inn = arr.getJSONObject(i);
+                                int innId = inn.optInt("inningsId", i + 1);
+                                JSONObject sd = inn.optJSONObject("scoreDetails");
+                                JSONObject bt = inn.optJSONObject("batTeamDetails");
+                                JSONObject bwt = inn.optJSONObject("bowlTeamDetails");
+                                JSONObject ex = inn.optJSONObject("extrasData");
+
+                                int runs = sd != null ? sd.optInt("runs", 0) : 0;
+                                int wkts = sd != null ? sd.optInt("wickets", 0) : 0;
+                                String overs = sd != null ? normalizeOvers(sd.optString("overs", "")) : "";
+                                String rr = sd != null ? formatDecimal(sd.optDouble("runRate", 0.0)) : "";
+                                String teamShort = bt != null ? bt.optString("batTeamShortName", "").toUpperCase(Locale.US) : "";
+                                String teamFull = bt != null ? bt.optString("batTeamName", teamShort) : teamShort;
+
+                                String extrasText = "";
+                                if (ex != null) {
+                                    int tot = ex.optInt("total", 0);
+                                    List<String> parts = new ArrayList<>();
+                                    if (ex.optInt("byes", 0) > 0) parts.add("b " + ex.optInt("byes"));
+                                    if (ex.optInt("legByes", 0) > 0) parts.add("lb " + ex.optInt("legByes"));
+                                    if (ex.optInt("wides", 0) > 0) parts.add("w " + ex.optInt("wides"));
+                                    if (ex.optInt("noBalls", 0) > 0) parts.add("nb " + ex.optInt("noBalls"));
+                                    if (ex.optInt("penalty", 0) > 0) parts.add("p " + ex.optInt("penalty"));
+                                    extrasText = parts.isEmpty() ? ("Extras " + tot) : ("Extras " + tot + " (" + joinParts(parts) + ")");
+                                }
+
+                                List<Batter> batters = new ArrayList<>();
+                                JSONObject batMap = bt != null ? bt.optJSONObject("batsmenData") : null;
+                                if (batMap != null) {
+                                    for (String key : sortedNumericKeys(batMap)) {
+                                        JSONObject b = batMap.optJSONObject(key);
+                                        if (b == null) continue;
+                                        int bRuns = b.optInt("runs", 0);
+                                        int bBalls = b.optInt("balls", 0);
+                                        String outDesc = b.optString("outDesc", "").trim();
+                                        if (bBalls == 0 && bRuns == 0 && outDesc.isEmpty()) continue;
+                                        String name = b.optString("batShortName", b.optString("batName", ""));
+                                        if (b.optBoolean("isCaptain", false) && !name.contains("(c)")) name += " (c)";
+                                        if (b.optBoolean("isKeeper", false) && !name.contains("(wk)")) name += " (wk)";
+                                        boolean notOut = "batting".equalsIgnoreCase(outDesc) || "not out".equalsIgnoreCase(outDesc);
+                                        String displayOut = "batting".equalsIgnoreCase(outDesc) ? "not out" : outDesc;
+                                        String sr = formatDecimal(b.optDouble("strikeRate", 0.0));
+                                        batters.add(new Batter(name, displayOut, bRuns, bBalls,
+                                                b.optInt("fours", 0), b.optInt("sixes", 0), sr, notOut));
+                                    }
+                                }
+
+                                List<Bowler> bowlers = new ArrayList<>();
+                                JSONObject bowlMap = bwt != null ? bwt.optJSONObject("bowlersData") : null;
+                                if (bowlMap != null) {
+                                    for (String key : sortedNumericKeys(bowlMap)) {
+                                        JSONObject bw = bowlMap.optJSONObject(key);
+                                        if (bw == null) continue;
+                                        String bwOv = normalizeOvers(bw.optString("overs", ""));
+                                        if (bwOv.isEmpty() || "0".equals(bwOv)) continue;
+                                        String name = bw.optString("bowlShortName", bw.optString("bowlName", ""));
+                                        String econ = formatDecimal(bw.optDouble("economy", 0.0));
+                                        bowlers.add(new Bowler(name, bwOv, bw.optInt("maidens", 0),
+                                                bw.optInt("runs", 0), bw.optInt("wickets", 0), econ));
+                                    }
+                                }
+
+                                inningsList.add(new Innings(innId, teamShort, teamFull, runs, wkts, overs, rr, extrasText, batters, bowlers));
+                            }
+                        }
+                    }
+                    result = new Scorecard(status, venue, inningsList);
+                }
+            } catch (Exception ignored) {
+            }
+            final Scorecard finalResult = result;
+            MAIN.post(() -> cb.onScorecard(finalResult));
+        });
+    }
+
+    private static List<String> sortedNumericKeys(JSONObject map) {
+        List<String> keys = new ArrayList<>();
+        java.util.Iterator<String> it = map.keys();
+        while (it.hasNext()) keys.add(it.next());
+        java.util.Collections.sort(keys, (a, b) -> Integer.compare(trailingNumber(a), trailingNumber(b)));
+        return keys;
+    }
+
+    private static int trailingNumber(String key) {
+        int i = key.length() - 1;
+        while (i >= 0 && Character.isDigit(key.charAt(i))) i--;
+        try {
+            return Integer.parseInt(key.substring(i + 1));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static String joinParts(List<String> parts) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(parts.get(i));
+        }
+        return sb.toString();
+    }
+
+    private static String formatDecimal(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return "0.0";
+        return String.format(Locale.US, "%.1f", v);
+    }
+
+    private static String extractJsonStringField(String s, String marker) {
+        int i = s.indexOf(marker);
+        if (i == -1) return "";
+        int start = i + marker.length();
+        int end = s.indexOf('"', start);
+        return end > start ? s.substring(start, end) : "";
+    }
+
+    private static String extractBalancedArray(String s, int start) {
+        int depth = 0;
+        boolean inStr = false;
+        boolean esc = false;
+        int limit = Math.min(s.length(), start + 200000);
+        for (int i = start; i < limit; i++) {
+            char c = s.charAt(i);
+            if (esc) {
+                esc = false;
+                continue;
+            }
+            if (c == '\\' && inStr) {
+                esc = true;
+                continue;
+            }
+            if (c == '"') {
+                inStr = !inStr;
+                continue;
+            }
+            if (!inStr) {
+                if (c == '[') depth++;
+                else if (c == ']') {
+                    depth--;
+                    if (depth == 0) return s.substring(start, i + 1);
+                }
+            }
+        }
+        return null;
     }
 
     private static String extractBalancedJson(String s, int start) {
