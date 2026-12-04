@@ -1294,13 +1294,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (!isFirst) {
                     View c1 = findViewById(R.id.cricketCard1);
                     if (c1 != null) c1.requestFocus();
+                } else if (cricketMatches.size() > 2) {
+                    showCricketPage(cricketPage - 1);
+                    View c2 = findViewById(R.id.cricketCard2);
+                    View c1 = findViewById(R.id.cricketCard1);
+                    if (c2 != null && c2.getVisibility() == View.VISIBLE) c2.requestFocus();
+                    else if (c1 != null) c1.requestFocus();
                 }
                 return true;
             }
             if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (isFirst) {
                     View c2 = findViewById(R.id.cricketCard2);
-                    if (c2 != null && c2.getVisibility() == View.VISIBLE) c2.requestFocus();
+                    if (c2 != null && c2.getVisibility() == View.VISIBLE) {
+                        c2.requestFocus();
+                    } else if (cricketMatches.size() > 2) {
+                        showCricketPage(cricketPage + 1);
+                        View c1 = findViewById(R.id.cricketCard1);
+                        if (c1 != null) c1.requestFocus();
+                    }
+                } else if (cricketMatches.size() > 2) {
+                    showCricketPage(cricketPage + 1);
+                    View c1 = findViewById(R.id.cricketCard1);
+                    if (c1 != null) c1.requestFocus();
                 }
                 return true;
             }
